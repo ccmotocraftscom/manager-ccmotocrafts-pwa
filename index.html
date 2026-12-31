@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A192F">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CC Motocrafts — Manager &amp; Operations PWA</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <script src="site-config.js"></script>
+  <style>
+    :root { --navy:#0A192F; --navy2:#13294B; --gold:#C5A059; --bg:#F1F5F9; --card:#FFF; --ink:#0F172A; --muted:#475569; --border:#CBD5E1; --green:#15803D; --red:#B91C1C; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+    header { background:var(--navy); color:#FFF; padding:12px 16px; border-bottom:3px solid var(--gold); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; position:sticky; top:0; z-index:40; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand img { width:36px; height:36px; border-radius:8px; background:#FFF; padding:2px; border:1px solid var(--gold); }
+    .badge { font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; display:inline-block; }
+    .b-open { background:#DCFCE7; color:#15803D; }
+    .b-claim { background:#FEF3C7; color:#92400E; }
+    .b-done { background:#DBEAFE; color:#1D4ED8; }
+    .b-low { background:#FEE2E2; color:#B91C1C; }
+    .wrap { max-width:1180px; margin:0 auto; padding:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 3px 12px rgba(10,25,47,0.05); }
+    .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:14px; }
+    .tab { border:1px solid var(--border); background:#FFF; color:var(--navy); padding:8px 13px; border-radius:10px; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; }
+    .tab.active { background:var(--navy); color:#FFF; border-color:var(--gold); }
+    .panel { display:none; }
+    .panel.active { display:block; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+    .btn { border:none; border-radius:9px; padding:9px 13px; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
+    .btn-navy { background:var(--navy); color:#FFF; }
+    .btn-gold { background:var(--gold); color:var(--navy); }
+    .btn-green { background:#16A34A; color:#FFF; }
+    .btn-red { background:#B91C1C; color:#FFF; }
+    .btn-outline { background:#FFF; color:var(--navy); border:1.5px solid var(--navy); }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    input, select { width:100%; padding:10px; border:1.5px solid var(--border); border-radius:9px; font-size:13.5px; margin-top:4px; }
+    label { font-size:12px; font-weight:800; color:var(--navy); display:block; margin-top:8px; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); }
+    th { background:#F8FAFC; color:var(--navy); font-weight:800; }
+    .hidden { display:none !important; }
+  
+  /* Multi-Device Zero-Overlap Responsive Guard (iPhone, Android, Tablet, Laptop, Desktop) */
+  html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+  img, video, svg, iframe { max-width: 100%; height: auto; }
+  .tbl-wrap, table { max-width: 100%; }
+  @supports (padding: max(0px)) {
+    body { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  }
+
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CC Manager">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="logo-cc-v5.png" alt="CC Motocrafts">
+      <div>
+        <div style="font-weight:900;font-size:15.5px;">CC Motocrafts — Manager PWA</div>
+        <div style="font-size:11px;color:#C5A059;" id="staffStatusBar">Not signed in • Strict RLS Active</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" id="installAppBtn" class="btn btn-gold" style="padding:6px 11px;font-size:11.5px;">📲 Install App</button>
+      <button type="button" id="soundToggleBtn" class="btn btn-outline" style="padding:6px 11px;font-size:11.5px;background:rgba(255,255,255,0.12);color:#FFF;border-color:rgba(255,255,255,0.3);">🔔 Sound: ON</button>
+      <button type="button" id="logoutBtn" class="btn btn-outline hidden" style="padding:6px 11px;font-size:11.5px;">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- Staff Login Gate (Real Supabase Auth Email/Password + Personal Mobile — ZERO Fake OTP Bypass) -->
+    <div id="loginCard" class="card" style="max-width:460px;margin:24px auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <h2 style="color:var(--navy);margin:0;">🔐 Staff Sign-In (Live Auth)</h2>
+        <button type="button" class="btn btn-outline js-install-trigger" style="padding:5px 10px;font-size:11.5px;">📲 Install App</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Verified Supabase Email + Password authentication with persistent session. Every Claim/Lock, Dispatch &amp; Owner action is logged.</p>
+
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <button type="button" id="mgrModeSignIn" class="btn btn-navy" style="flex:1;justify-content:center;padding:8px;">Sign In</button>
+        <button type="button" id="mgrModeSignUp" class="btn btn-outline" style="flex:1;justify-content:center;padding:8px;">First-Time Staff Register</button>
+      </div>
+
+      <label for="stEmail">Work / Staff Email *</label>
+      <input id="stEmail" type="email" autocomplete="username" placeholder="e.g. staff@ccmotocrafts.in">
+
+      <label for="stPassword">Password (min 8 chars) *</label>
+      <input id="stPassword" type="password" autocomplete="current-password" placeholder="Enter your secure password">
+
+      <label for="stName">Staff Full Name *</label>
+      <input id="stName" type="text" placeholder="Enter your full name">
+
+      <label for="stPhone">Personal Mobile Number (10-Digit) *</label>
+      <input id="stPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit PERSONAL mobile (NOT 8500228474)">
+      <div style="font-size:11.5px;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:7px 10px;margin-top:6px;">⚠️ Use your <strong>PERSONAL mobile number</strong>. Shared desk <strong>+91 85002 28474</strong> &amp; Escalation <strong>+91 83330 84261</strong> are blocked for login.</div>
+
+      <label for="stRole">Access Role</label>
+      <select id="stRole">
+        <option value="desk_ops_manager">Desk / Operations Manager (Ops &amp; Feedback Only)</option>
+        <option value="marketing_manager">Marketing Manager</option>
+        <option value="service_manager">Service Manager</option>
+        <option value="inspection_team">Inspection Team</option>
+        <option value="dispatch_lead_manager">Dispatch Lead / Manager</option>
+        <option value="ground_branch_manager">Ground / Branch Manager</option>
+        <option value="floor_manager">Floor Manager</option>
+        <option value="senior_owner">Senior Manager / Owner (Exclusive: UPI/UTR Approvals, Watermark &amp; Live Feeds)</option>
+      </select>
+
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button type="button" id="mgrAuthSubmitBtn" class="btn btn-navy" style="flex:1;justify-content:center;">🔐 Sign In to Workspace</button>
+      </div>
+      <div style="margin-top:8px;text-align:right;">
+        <button type="button" id="mgrForgotBtn" style="background:none;border:none;color:#1D4ED8;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">Forgot Password?</button>
+      </div>
+      <div id="loginMsg" style="font-size:12.5px;font-weight:700;margin-top:8px;"></div>
+    </div>
+
+    <!-- Install App Guide Modal -->
+    <div id="installModal" class="hidden" style="position:fixed;inset:0;background:rgba(10,25,47,0.75);z-index:95;display:flex;align-items:center;justify-content:center;padding:14px;">
+      <div class="card" style="max-width:420px;width:100%;margin:0;border:2px solid var(--gold);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;color:var(--navy);">📲 Install CC Motocrafts Manager App</h3>
+          <button type="button" id="closeInstallModal" class="btn btn-outline" style="padding:4px 10px;">✕</button>
+        </div>
+        <ol style="padding-left:18px;font-size:13px;color:var(--ink);display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+          <li><strong>Android (Chrome):</strong> Tap <strong>⋮ Menu</strong> (top-right) → <strong>"Install App"</strong> or <strong>"Add to Home Screen"</strong>.</li>
+          <li><strong>iPhone / iPad (Safari):</strong> Tap <strong>Share (⬆️)</strong> → <strong>"Add to Home Screen"</strong> → <strong>Add</strong>.</li>
+          <li><strong>Desktop (Chrome / Edge):</strong> Click the <strong>Install icon</strong> in the address bar.</li>
+        </ol>
+        <button type="button" id="okInstallModal" class="btn btn-navy" style="width:100%;justify-content:center;">Got It</button>
+      </div>
+    </div>
+
+    <!-- Main Operations Workspace -->
+    <div id="appMain" class="hidden">
+      <div class="tabs">
+        <button class="tab active" data-tab="queue">📋 Live Queue &amp; Claim/Lock</button>
+        <button class="tab" data-tab="dispatch">🚚 Dispatch &amp; +91 85002 28474 WA</button>
+        <button class="tab" data-tab="incentives">🏆 Auto Incentive Report</button>
+        <button class="tab owner-only" data-tab="credits">💳 UPI/UTR Credits &amp; Refunds</button>
+        <button class="tab owner-only" data-tab="watermark">🏷️ Watermark Plans</button>
+        <button class="tab owner-only" data-tab="livefeeds">📡 Live GPS / Camera (Default OFF)</button>
+        <button class="tab" data-tab="catalog">📖 Read-Only Price &amp; Policy</button>
+        <button class="tab" data-tab="feedback">💬 Customer Feedback / Issues</button>
+        <button class="tab" data-tab="audit">🛡️ Immutable Audit Log</button>
+      </div>
+
+      <!-- TAB 1: ONE-CALLER-ONLY CLAIM/LOCK QUEUE -->
+      <section class="panel active" id="tab-queue">
+
+      <div class="card" id="liveStatusBoardCard" style="border-left:4px solid var(--gold);margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;color:var(--navy);">📡 Live Job Status Board (All Team Roles • Private Bill View)</h3>
+          <span style="font-size:11.5px;color:var(--muted);">Auto-syncs on Partner 8-Photo + Delivery OTP completion</span>
+        </div>
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:740px;">
+            <thead>
+              <tr style="background:#F8FAFC;border-bottom:2px solid var(--border);">
+                <th style="padding:8px;text-align:left;">Status Badge</th>
+                <th style="padding:8px;text-align:left;">Booking ID &amp; Vehicle</th>
+                <th style="padding:8px;text-align:left;">Partner Workshop</th>
+                <th style="padding:8px;text-align:left;">Pickup → Drop Area &amp; PIN</th>
+                <th style="padding:8px;text-align:left;">8-Photo Proof</th>
+                <th style="padding:8px;text-align:left;">Final Bill (PRIVATE ₹)</th>
+                <th style="padding:8px;text-align:left;">Review Status</th>
+              </tr>
+            </thead>
+            <tbody id="liveStatusTbody">
+              <tr><td colspan="7" style="padding:12px;color:var(--muted);text-align:center;">Completed &amp; active bookings sync here live from Supabase.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="partnerWalletsCard" style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;color:var(--navy);">💼 Partner Wallets &amp; Billing Plans (All Roles View • Strict RLS)</h3>
+          <span style="font-size:11.5px;color:#B91C1C;font-weight:700;">Wallet balance is read-only — atomic server RPC only</span>
+        </div>
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px;">
+            <thead>
+              <tr style="background:#F8FAFC;border-bottom:2px solid var(--border);">
+                <th style="padding:8px;text-align:left;">Garage Code &amp; Name</th>
+                <th style="padding:8px;text-align:left;">Type (2W/4W)</th>
+                <th style="padding:8px;text-align:left;">Credit Balance (Cr)</th>
+                <th style="padding:8px;text-align:left;">Billing Plan (FREE vs PAID Valid Till)</th>
+                <th style="padding:8px;text-align:left;">Total Credits Used</th>
+              </tr>
+            </thead>
+            <tbody id="partnerWalletsTbody">
+              <tr><td colspan="5" style="padding:12px;color:var(--muted);text-align:center;">Live partner wallet balances &amp; watermark plan expiry dates load from Supabase.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>
+              <h3>Live Bookings — One-Caller-Only Claim Lock</h3>
+              <p style="font-size:12px;color:var(--muted);">First staff to tap "Take Follow-Up / Call" locks the booking across all screens. Click-to-call stays disabled for other staff while claimed.</p>
+            </div>
+            <button type="button" id="refreshQueueBtn" class="btn btn-navy">↻ Refresh Queue</button>
+          </div>
+          <div id="queueList" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DISPATCH & OFFICIAL WHATSAPP RELAY (+91 85002 28474) -->
+      <section class="panel" id="tab-dispatch">
+        <div class="card">
+          <h3>Official WhatsApp Relay (+91 85002 28474) &amp; Auto Low-Balance Block</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Partners with insufficient credit balance (&lt; required lead credits at 1 Credit = ₹100) are automatically blocked from dispatch. After partner uploads 4 Pickup / 4 Delivery photos in <code>partner-proof.html?bid=...</code>, Manager taps below to send official customer confirmation strictly from <strong>+91 85002 28474</strong>.</p>
+          <div id="dispatchList" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AUTO INCENTIVE REPORT -->
+      <section class="panel" id="tab-incentives">
+        <div class="card">
+          <h3>Auto Incentive Report (Completed &amp; OTP-Verified Jobs)</h3>
+          <div id="incentiveSummary" class="grid-2" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4 (OWNER): UPI/UTR CREDIT APPROVAL & REFUNDS -->
+      <section class="panel" id="tab-credits">
+
+      <div class="card" id="pendingUtrCard" style="border-left:4px solid #15803D;margin-top:12px;">
+        <h3 style="color:var(--navy);margin-bottom:4px;">✅ Pending UTR Approvals (Senior Manager / Owner ONLY)</h3>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Approve credits wallet_ledger &amp; activates Paid Without-Watermark plan atomically (duplicate UTRs auto-blocked). Reject logs reason.</p>
+        <div class="tbl-wrap" style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px;">
+            <thead>
+              <tr style="background:#F8FAFC;border-bottom:2px solid var(--border);">
+                <th style="padding:8px;text-align:left;">Garage Code &amp; Type</th>
+                <th style="padding:8px;text-align:left;">Package Type</th>
+                <th style="padding:8px;text-align:left;">Paid Amount (₹)</th>
+                <th style="padding:8px;text-align:left;">12-Digit UTR</th>
+                <th style="padding:8px;text-align:left;">Owner Action</th>
+              </tr>
+            </thead>
+            <tbody id="pendingUtrTbody">
+              <tr><td colspan="5" style="padding:12px;color:var(--muted);text-align:center;">No pending UTR submissions right now.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+        <div class="card">
+          <h3>Partner Credit Recharge Approval (1 Credit = ₹100) &amp; 1-Click Refunds</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Tamper-proof append-only <code>wallet_ledger</code>. Verify partner's Navi UPI UTR before approving credits.</p>
+          <div class="grid-2">
+            <div>
+              <label>Partner Garage Code</label>
+              <input id="crGarage" placeholder="e.g. HYD-2W-01">
+              <label>Credits to Add / Refund (1 Credit = ₹100)</label>
+              <input id="crDelta" type="number" value="50">
+              <label>UPI UTR Reference</label>
+              <input id="crUtr" placeholder="12-digit UPI UTR">
+              <label>Action Type</label>
+              <select id="crReason">
+                <option value="UPI_RECHARGE_APPROVED">Approve UPI Recharge (+Credits)</option>
+                <option value="DISPUTE_REFUND">1-Click Dispute Refund (+Credits)</option>
+              </select>
+              <button type="button" id="approveCrBtn" class="btn btn-green" style="margin-top:12px;width:100%;justify-content:center;">✅ Commit to Wallet Ledger</button>
+              <div id="crMsg" style="font-size:12.5px;font-weight:700;margin-top:8px;"></div>
+            </div>
+            <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:12px;">
+              <h4 style="color:var(--navy);margin-bottom:6px;">Standard Credit Packs (1 Credit = ₹100)</h4>
+              <ul style="padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.7;">
+                <li><strong>Starter:</strong> ₹5,000 → 50 Credits</li>
+                <li><strong>Growth:</strong> ₹10,000 → 105 Credits (+5 Bonus)</li>
+                <li><strong>Pro:</strong> ₹25,000 → 275 Credits (+25 Bonus)</li>
+              </ul>
+              <p style="font-size:11.5px;color:var(--red);margin-top:8px;"><strong>Security Lock:</strong> Partners cannot edit balances client-side; all deductions &amp; credits run via server-side Supabase RPCs.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5 (OWNER): WATERMARK ON/OFF PAID ADD-ON -->
+      <section class="panel" id="tab-watermark">
+        <div class="card">
+          <h3>White-Label Watermark ON/OFF Control (Direct Walk-In Bills Only)</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">CC Motocrafts jobs ALWAYS enforce watermark ON. Paid plans below allow watermark OFF strictly for partner's Direct Walk-in invoices (auto-expires back to ON):</p>
+          <table>
+            <thead><tr><th>Plan</th><th>Price</th><th>Duration</th><th>Auto-Expiry</th></tr></thead>
+            <tbody>
+              <tr><td>Day Pass</td><td>₹49</td><td>24 Hours</td><td>Auto-reverts to ON</td></tr>
+              <tr><td>Weekly Pass</td><td>₹149</td><td>7 Days</td><td>Auto-reverts to ON</td></tr>
+              <tr><td>Monthly Pass</td><td>₹399</td><td>30 Days</td><td>Auto-reverts to ON</td></tr>
+              <tr><td>Quarterly (3M)</td><td>₹999</td><td>90 Days</td><td>Auto-reverts to ON</td></tr>
+              <tr><td>Annual (1 Yr)</td><td>₹3,499</td><td>365 Days</td><td>Auto-reverts to ON</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 6 (OWNER): APPROVAL-ONLY LIVE GPS & MULTI-CAMERA -->
+      <section class="panel" id="tab-livefeeds">
+        <div class="card">
+          <h3>📡 Approval-Only Live GPS &amp; Multi-Camera Controls (DEFAULT OFF)</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Separate Internal Monitoring vs Customer View switches. Every activation requires an auto-off timer (15–30 min) and writes an immutable entry to <code>live_feed_audit_logs</code>.</p>
+          <div class="grid-2">
+            <div>
+              <label>Active Booking ID</label>
+              <input id="lfBid" placeholder="e.g. CC-2W-261228-1234">
+              <label>Feed Scope</label>
+              <select id="lfScope">
+                <option value="internal_only">Internal Monitoring Only (Customer remains OFF)</option>
+                <option value="customer_approved">Customer Approved View (Temporary Window)</option>
+              </select>
+              <label>Auto-Off Timer</label>
+              <select id="lfMins">
+                <option value="15">15 Minutes (Auto-OFF)</option>
+                <option value="30">30 Minutes (Auto-OFF)</option>
+              </select>
+              <div style="display:flex;gap:8px;margin-top:12px;">
+                <button type="button" id="lfOnBtn" class="btn btn-green" style="flex:1;justify-content:center;">▶ Enable Feed</button>
+                <button type="button" id="lfOffBtn" class="btn btn-red" style="flex:1;justify-content:center;">■ Force OFF</button>
+              </div>
+              <div id="lfMsg" style="font-size:12.5px;font-weight:700;margin-top:8px;"></div>
+            </div>
+            <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;font-size:12.5px;">
+              <strong>Privacy &amp; Safety Rule:</strong>
+              <ul style="padding-left:18px;margin-top:6px;line-height:1.65;">
+                <li>Default state is strictly <strong>OFF</strong> on every booking.</li>
+                <li>While OFF, <code>/orders.html?bid=...</code> shows a neutral Desk request notice with Call / WhatsApp / Email buttons.</li>
+                <li>Every ON/OFF toggle logs Staff Name, Device, Booking ID &amp; Server Timestamp to <code>live_feed_audit_logs</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: READ-ONLY PRICE & POLICY -->
+      <section class="panel" id="tab-catalog">
+        <div class="card">
+          <h3>Internal Policy &amp; Read-Only 2W / 4W Rate Reference</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">HQ: 13-1-1233/247, Natraj Nagar, Dattatreya Colony, Asif Nagar, Hyderabad - 500028 | UDYAM-TS-02-0387659 | Primary Desk: +91 85002 28474 | Escalation: +91 83330 84261 | 21 Vetted Partner Garages | Strictly NO EVs &amp; NO Yellow-Board Taxis.</p>
+          <table>
+            <thead><tr><th>Division</th><th>CC Range</th><th>Starting Labour</th><th>Warranty / Guarantee</th></tr></thead>
+            <tbody>
+              <tr><td>2W Petrol Bikes &amp; Scooters</td><td>100cc – 2500cc</td><td>₹499+ (oil/parts extra)</td><td>30-Day Working Guarantee + 1-Yr Engine/Gearbox</td></tr>
+              <tr><td>4W Private White-Board Hatchback/Sedan</td><td>800cc – 2000cc</td><td>₹1,999+</td><td>30-Day Working Guarantee + 1-Yr Engine/Gearbox</td></tr>
+              <tr><td>4W Private White-Board SUV / Luxury</td><td>2000cc – 6500cc</td><td>₹2,999+</td><td>30-Day Working Guarantee + 1-Yr Engine/Gearbox</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 7B: CUSTOMER FEEDBACK / ISSUES -->
+      <section class="panel" id="tab-feedback">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;">Customer Feedback / Issues (From 24/7 AI Assistant)</h3>
+              <div style="font-size:12px;color:var(--muted);">Synced live from www.ccmotocrafts.in "Log Feedback" form. Track and mark issues Resolved.</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <select id="fbFilterStatus" style="padding:7px 10px;border-radius:8px;border:1px solid #CBD5E1;font-size:12px;font-weight:700;">
+                <option value="ALL">All Statuses</option>
+                <option value="Open" selected>Open Only</option>
+                <option value="Resolved">Resolved Only</option>
+              </select>
+              <button type="button" id="refreshFbBtn" class="btn btn-navy" style="padding:7px 12px;font-size:12px;">↻ Refresh</button>
+            </div>
+          </div>
+          <div id="feedbackList" style="display:grid;gap:10px;">
+            <div style="color:var(--muted);font-size:13px;">Sign in to load customer feedback &amp; issues.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: IMMUTABLE AUDIT LOG -->
+      <section class="panel" id="tab-audit">
+        <div class="card">
+          <h3>Immutable Staff &amp; Live Feed Audit Log</h3>
+          <div id="auditList" style="font-size:12.5px;color:var(--muted);margin-top:8px;">Sign in to load live audit entries.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    var CFG = window.CC_SITE_CONFIG || {};
+    var SB_URL = CFG.SUPABASE_URL;
+    var SB_KEY = CFG.SUPABASE_PUBLISHABLE_KEY;
+    var activeStaff = null;
+    var soundOn = true;
+
+    function sbHeaders() { return { 'apikey': SB_KEY, 'Content-Type': 'application/json' }; }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+    document.getElementById('soundToggleBtn').addEventListener('click', function(){
+      soundOn = !soundOn;
+      this.textContent = soundOn ? '🔔 Sound Alerts: ON' : '🔕 Sound Alerts: OFF';
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(function(t){
+      t.addEventListener('click', function(){
+        document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+        document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+        t.classList.add('active');
+        var pan = document.getElementById('tab-' + t.dataset.tab);
+        if (pan) pan.classList.add('active');
+      });
+    });
+
+    // PWA Install App Handler (Android / Desktop prompt + iOS/Manual Guide)
+    var deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt = e; });
+    var installModal = document.getElementById('installModal');
+    function triggerInstallApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(function(){ deferredPrompt = null; });
+      } else if (installModal) {
+        installModal.classList.remove('hidden');
+      }
+    }
+    var hdrInstBtn = document.getElementById('installAppBtn');
+    if (hdrInstBtn) hdrInstBtn.addEventListener('click', triggerInstallApp);
+    document.querySelectorAll('.js-install-trigger').forEach(function(b){ b.addEventListener('click', triggerInstallApp); });
+    ['closeInstallModal', 'okInstallModal'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function(){ installModal.classList.add('hidden'); });
+    });
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    }
+
+    // Override sbHeaders to attach real authenticated Supabase JWT when signed in
+    sbHeaders = function() {
+      var h = { 'apikey': SB_KEY, 'Content-Type': 'application/json' };
+      if (activeStaff && activeStaff.access_token) h['Authorization'] = 'Bearer ' + activeStaff.access_token;
+      return h;
+    };
+
+    // Real FREE Supabase Auth (Email + Password + Persistent Session — ZERO Fake OTP Bypass)
+    var mgrAuthMode = 'signin';
+    var ROLE_LABELS = {
+      desk_ops_manager: 'Desk / Operations Manager',
+      marketing_manager: 'Marketing Manager',
+      service_manager: 'Service Manager',
+      inspection_team: 'Inspection Team',
+      dispatch_lead_manager: 'Dispatch Lead / Manager',
+      ground_branch_manager: 'Ground / Branch Manager',
+      floor_manager: 'Floor Manager',
+      senior_owner: 'Senior Manager / Owner'
+    };
+
+    function setMgrAuthMode(mode) {
+      mgrAuthMode = mode;
+      document.getElementById('mgrModeSignIn').className = mode === 'signin' ? 'btn btn-navy' : 'btn btn-outline';
+      document.getElementById('mgrModeSignUp').className = mode === 'signup' ? 'btn btn-navy' : 'btn btn-outline';
+      document.getElementById('mgrAuthSubmitBtn').textContent = mode === 'signin' ? '🔐 Sign In to Workspace' : '✅ Create Staff Account & Sign In';
+    }
+    document.getElementById('mgrModeSignIn').addEventListener('click', function(){ setMgrAuthMode('signin'); });
+    document.getElementById('mgrModeSignUp').addEventListener('click', function(){ setMgrAuthMode('signup'); });
+
+    function enterManagerWorkspace(staff) {
+      activeStaff = staff;
+      localStorage.setItem('cc_mgr_session', JSON.stringify(staff));
+      document.getElementById('loginCard').classList.add('hidden');
+      document.getElementById('appMain').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      var isOwner = (staff.role === 'senior_owner');
+      document.getElementById('staffStatusBar').textContent = staff.name + ' (' + staff.id + ') • ' + (ROLE_LABELS[staff.role] || staff.role);
+      // Strict Manager vs Owner Separation: Desk/Team roles NEVER see Owner-only UPI/UTR/Watermark/LiveFeed tabs
+      document.querySelectorAll('.owner-only').forEach(function(el){ el.classList.toggle('hidden', !isOwner); });
+      loadQueue();
+      loadCustomerFeedback();
+      if (isOwner) loadOwnerUpiSetting();
+    }
+
+    document.getElementById('mgrAuthSubmitBtn').addEventListener('click', async function(){
+      var email = document.getElementById('stEmail').value.trim().toLowerCase();
+      var pass = document.getElementById('stPassword').value;
+      var nm = document.getElementById('stName').value.trim();
+      var ph = document.getElementById('stPhone').value.replace(/[^0-9]/g, '');
+      var role = document.getElementById('stRole').value;
+      var msg = document.getElementById('loginMsg');
+      var btn = this;
+
+      if (!email || email.indexOf('@') === -1) { msg.style.color = '#B91C1C'; msg.textContent = 'Enter a valid Staff Email address.'; return; }
+      var WEAK_PWS = ['12345678','123456789','password','password1','qwerty123','11111111','00000000','admin123','welcome1'];
+      if (!pass || pass.length < 8) { msg.style.color = '#B91C1C'; msg.textContent = 'Password must be at least 8 characters.'; return; }
+      if (WEAK_PWS.indexOf(pass.toLowerCase()) !== -1) { msg.style.color = '#B91C1C'; msg.textContent = 'Please choose a stronger password (avoid common patterns like 12345678 or password).'; return; }
+      if (nm.length < 2 || !/^[6-9][0-9]{9}$/.test(ph)) { msg.style.color = '#B91C1C'; msg.textContent = 'Enter Staff Name & valid 10-digit PERSONAL Mobile Number.'; return; }
+      if (ph === '8500228474' || ph === '8333084261') { msg.style.color = '#B91C1C'; msg.textContent = 'Blocked: Enter your PERSONAL mobile number. +91 85002 28474 & +91 83330 84261 are strictly for customer support.'; return; }
+
+      btn.disabled = true;
+      msg.style.color = '#1D4ED8';
+      msg.textContent = mgrAuthMode === 'signin' ? 'Verifying credentials with Supabase Auth...' : 'Creating verified staff account...';
+
+      try {
+        var endpoint = mgrAuthMode === 'signin'
+          ? (SB_URL + '/auth/v1/token?grant_type=password')
+          : (SB_URL + '/auth/v1/signup');
+        var payload = mgrAuthMode === 'signin'
+          ? { email: email, password: pass }
+          : { email: email, password: pass, data: { staff_name: nm, personal_mobile: ph, role: role } };
+
+        var res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        var data = await res.json().catch(function(){ return {}; });
+        btn.disabled = false;
+
+        if (!res.ok) {
+          msg.style.color = '#B91C1C';
+          msg.textContent = 'Authentication failed: ' + (data.error_description || data.msg || data.message || 'Invalid email or password.');
+          return;
+        }
+        var token = data.access_token || (data.session && data.session.access_token) || '';
+        if (!token) {
+          msg.style.color = '#15803D';
+          msg.textContent = 'Account created! Please check your email inbox to confirm your address, then Sign In.';
+          setMgrAuthMode('signin');
+          return;
+        }
+        var userObj = data.user || {};
+        if (!userObj.email_confirmed_at && !userObj.confirmed_at) {
+          btn.disabled = false;
+          msg.style.color = '#B45309';
+          msg.textContent = 'Email not confirmed yet. Click the confirmation link in your email inbox (or ask Owner to confirm in Supabase → Authentication → Users), then Sign In.';
+          return;
+        }
+        var userMeta = userObj.user_metadata || {};
+        enterManagerWorkspace({
+          id: 'ST-' + ph.slice(-4),
+          uid: (data.user && data.user.id) || '',
+          email: email,
+          name: nm || userMeta.staff_name || email.split('@')[0],
+          phone: ph || userMeta.personal_mobile || '',
+          role: role,
+          access_token: token,
+          device: navigator.userAgent.slice(0, 48)
+        });
+      } catch (e) {
+        btn.disabled = false;
+        msg.style.color = '#B91C1C';
+        msg.textContent = 'Network error contacting Supabase Auth. Check your internet connection.';
+      }
+    });
+
+    document.getElementById('mgrForgotBtn').addEventListener('click', async function(){
+      var email = document.getElementById('stEmail').value.trim().toLowerCase();
+      var msg = document.getElementById('loginMsg');
+      if (!email || email.indexOf('@') === -1) { msg.style.color = '#B91C1C'; msg.textContent = 'Enter your Staff Email above first, then click Forgot Password.'; return; }
+      try {
+        await fetch(SB_URL + '/auth/v1/recover', {
+          method: 'POST',
+          headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email })
+        });
+        msg.style.color = '#15803D';
+        msg.textContent = 'Password reset link sent to ' + email + ' (check inbox/spam).';
+      } catch (e) {
+        msg.style.color = '#B91C1C';
+        msg.textContent = 'Could not send reset email. Try again shortly.';
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', function(){
+      localStorage.removeItem('cc_mgr_session');
+      activeStaff = null;
+      document.getElementById('appMain').classList.add('hidden');
+      document.getElementById('loginCard').classList.remove('hidden');
+      this.classList.add('hidden');
+      document.getElementById('staffStatusBar').textContent = 'Not signed in • Strict RLS Active';
+    });
+
+    // Restore persistent Supabase session if valid token exists
+    (async function restoreMgrSession(){
+      try {
+        var saved = JSON.parse(localStorage.getItem('cc_mgr_session') || 'null');
+        if (!saved || !saved.access_token) return;
+        var r = await fetch(SB_URL + '/auth/v1/user', {
+          headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + saved.access_token }
+        });
+        if (r.ok) enterManagerWorkspace(saved);
+        else localStorage.removeItem('cc_mgr_session');
+      } catch (e) {}
+    })();
+
+    // Owner-Only Dynamic UPI & Private QR Config Editor
+    async function loadOwnerUpiSetting() {
+      var inp = document.getElementById('ownerUpiInput');
+      if (!inp) return;
+      try {
+        var r = await fetch(SB_URL + '/rest/v1/rpc/get_partner_recharge_config', { method:'POST', headers: sbHeaders(), body:'{}' });
+        var d = r.ok ? await r.json() : null;
+        if (d && d.upi_id) inp.value = d.upi_id;
+        var qEl = document.getElementById('ownerQrUrlInput');
+        if (qEl && d && d.qr_url) qEl.value = d.qr_url;
+      } catch (e) {}
+    }
+    var saveUpiBtn = document.getElementById('saveOwnerUpiBtn');
+    if (saveUpiBtn) {
+      saveUpiBtn.addEventListener('click', async function(){
+        if (!activeStaff || activeStaff.role !== 'senior_owner') return;
+        var val = (document.getElementById('ownerUpiInput').value || '').trim();
+        var m = document.getElementById('ownerUpiMsg');
+        if (!val || val.indexOf('@') === -1) { m.style.color='#DC2626'; m.textContent='Enter a valid UPI ID (e.g. name@bank).'; return; }
+        try {
+          var r = await fetch(SB_URL + '/rest/v1/rpc/update_app_setting', {
+            method:'POST', headers: sbHeaders(),
+            body: JSON.stringify({ p_key:'partner_recharge_upi_id', p_value: val, p_staff_name: activeStaff.name, p_staff_mobile: activeStaff.phone })
+          });
+          var d = r.ok ? await r.json() : null;
+          var qrEl = document.getElementById('ownerQrUrlInput');
+          var qrVal = (qrEl && qrEl.value.trim()) || '';
+          if (qrVal) {
+            await fetch(SB_URL + '/rest/v1/rpc/update_app_setting', {
+              method:'POST', headers: sbHeaders(),
+              body: JSON.stringify({ p_key:'partner_recharge_qr_url', p_value: qrVal, p_staff_name: activeStaff.name, p_staff_mobile: activeStaff.phone })
+            });
+          }
+          if (d && d.ok) { m.style.color='#16A34A'; m.textContent='✓ Live Partner UPI & Private QR settings updated instantly.'; }
+          else { m.style.color='#DC2626'; m.textContent='Update failed — run additive SQL migration first.'; }
+        } catch (e) { m.style.color='#DC2626'; m.textContent='Network error saving UPI ID.'; }
+      });
+    }
+
+    async function loadQueue() {
+      var qBox = document.getElementById('queueList');
+      var dBox = document.getElementById('dispatchList');
+      var incBox = document.getElementById('incentiveSummary');
+      qBox.innerHTML = '<div style="color:var(--muted);">Loading bookings from Supabase...</div>';
+      try {
+        var r = await fetch(SB_URL + '/rest/v1/bookings?select=*&order=created_at.desc&limit=25', { headers: sbHeaders() });
+        var rows = r.ok ? await r.json() : [];
+        if (!Array.isArray(rows) || !rows.length) {
+          qBox.innerHTML = '<div style="color:var(--muted);font-size:13px;">No live bookings visible yet (authenticate with Supabase Staff JWT or test after running additive migration).</div>';
+          return;
+        }
+        qBox.innerHTML = rows.map(function(b){
+          var st = b.claim_status || 'OPEN';
+          var mine = b.claimed_by_id && activeStaff && b.claimed_by_id === activeStaff.id;
+          var lockedOther = (st === 'CLAIMED' || st === 'CALL_CONFIRMED') && !mine;
+          var badge = st === 'OPEN' ? '<span class="badge b-open">OPEN</span>' : (st === 'CALL_CONFIRMED' ? '<span class="badge b-done">CALL CONFIRMED</span>' : '<span class="badge b-claim">CLAIMED / IN CALL</span>');
+          var callBtn = lockedOther
+            ? '<button class="btn btn-outline" disabled>🔒 Locked by ' + esc(b.claimed_by || 'Staff') + '</button>'
+            : '<a href="tel:+91' + esc(b.customer_phone) + '" class="btn btn-green">📞 Call Customer</a>';
+          var claimBtn = lockedOther
+            ? '<button class="btn btn-gold" onclick="alert(\'This Booking ID is already claimed by ' + esc(b.claimed_by) + '. Please check with them first: should you follow up or should I?\')">💬 Ping ' + esc(b.claimed_by) + '</button>'
+            : '<button class="btn btn-navy" data-claim="' + esc(b.booking_number) + '">✋ Take Follow-Up / Lock</button>';
+          return '<div class="card" style="margin:0;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong>' + esc(b.booking_number) + ' (' + esc(b.vehicle_mode) + ')</strong>' + badge + '</div>' +
+            '<div style="font-size:13px;"><strong>' + esc(b.customer_name) + '</strong> • ' + esc(b.vehicle_model) + '</div>' +
+            '<div style="font-size:12px;color:var(--muted);margin:4px 0;">' + esc(b.pickup_area) + ' (' + esc(b.pincode) + ') • ' + esc(b.service_selected) + '</div>' +
+            (b.claimed_by ? '<div style="font-size:11.5px;font-weight:700;color:#92400E;">Handling by: ' + esc(b.claimed_by) + '</div>' : '') +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' + claimBtn + callBtn + '</div></div>';
+        }).join('');
+
+        dBox.innerHTML = rows.slice(0, 10).map(function(b){
+          var puWa = 'https://api.whatsapp.com/send?phone=91' + esc(b.customer_phone) + '&text=' + encodeURIComponent('Hello ' + b.customer_name + ', CC Motocrafts (+91 85002 28474) has confirmed pickup of your ' + b.vehicle_model + ' (Booking ' + b.booking_number + ') with 4-side HD pickup photos. No work begins without your WhatsApp approval.');
+          var revBase = b.vehicle_mode === '4W' ? 'https://cars.ccmotocrafts.in/reviews.html?bid=' : 'https://bikes.ccmotocrafts.in/reviews.html?bid=';
+          var dlWa = 'https://api.whatsapp.com/send?phone=91' + esc(b.customer_phone) + '&text=' + encodeURIComponent('Hello ' + b.customer_name + ', your ' + b.vehicle_model + ' (' + b.booking_number + ') has been delivered with 8-Photo HD Inspection & Delivery OTP. Share your Google Review: https://g.page/r/CWmZo-YIEkqKEBI/review');
+          return '<div class="card" style="margin:0;"><strong>' + esc(b.booking_number) + ' • ' + esc(b.customer_name) + '</strong><div style="font-size:12px;color:var(--muted);margin:4px 0;">Status: ' + esc(b.status) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><a href="' + puWa + '" target="_blank" class="btn btn-green">📲 Send Pickup WA</a><a href="' + dlWa + '" target="_blank" class="btn btn-gold">⭐ Send Delivery + Review WA</a></div></div>';
+        }).join('');
+
+        var delivered = rows.filter(function(x){ return String(x.status || '').toLowerCase().indexOf('deliver') !== -1; });
+        incBox.innerHTML = '<div class="card" style="margin:0;"><h4>Total Recent Jobs</h4><div style="font-size:26px;font-weight:900;color:var(--navy);">' + rows.length + '</div></div><div class="card" style="margin:0;"><h4>Delivered (OTP Verified)</h4><div style="font-size:26px;font-weight:900;color:var(--green);">' + delivered.length + '</div></div>';
+
+        qBox.querySelectorAll('[data-claim]').forEach(function(btn){
+          btn.addEventListener('click', async function(){
+            var bid = btn.getAttribute('data-claim');
+            var cr = await fetch(SB_URL + '/rest/v1/rpc/claim_booking_followup', {
+              method: 'POST', headers: sbHeaders(),
+              body: JSON.stringify({ p_booking_number: bid, p_staff_id: activeStaff.id, p_staff_name: activeStaff.name })
+            });
+            var out = await cr.json();
+            if (!out || out.ok === false) alert((out && (out.message || out.error)) || 'Could not claim booking.');
+            loadQueue();
+          });
+        });
+      } catch (e) {
+        qBox.innerHTML = '<div style="color:#B91C1C;">Error loading queue: ' + esc(e.message) + '</div>';
+      }
+    }
+
+    document.getElementById('refreshQueueBtn').addEventListener('click', loadQueue);
+
+    // Owner: Approve Credits / Refund
+    document.getElementById('approveCrBtn').addEventListener('click', async function(){
+      var msg = document.getElementById('crMsg');
+      var g = document.getElementById('crGarage').value.trim();
+      var d = Number(document.getElementById('crDelta').value || 0);
+      var utr = document.getElementById('crUtr').value.trim();
+      var reason = document.getElementById('crReason').value;
+      if (!g || d <= 0) { msg.style.color = '#B91C1C'; msg.textContent = 'Enter Garage Code and positive credits.'; return; }
+      try {
+        var r = await fetch(SB_URL + '/rest/v1/rpc/approve_partner_credit_recharge', {
+          method: 'POST', headers: sbHeaders(),
+          body: JSON.stringify({ p_garage_code: g, p_credits: d, p_utr: utr, p_reason: reason, p_actor_name: activeStaff.name, p_actor_device: activeStaff.device })
+        });
+        var out = await r.json();
+        msg.style.color = (out && out.ok) ? '#15803D' : '#B91C1C';
+        msg.textContent = (out && out.ok) ? ('✅ Credited +' + d + ' credits to ' + g + ' (New Balance: ' + out.new_balance + ').') : ((out && out.error) || 'Approval failed.');
+      } catch (e) { msg.style.color = '#B91C1C'; msg.textContent = e.message; }
+    });
+
+    // Owner: Live GPS / Multi-Camera Control
+    async function setFeed(turnOn) {
+      var msg = document.getElementById('lfMsg');
+      var bid = document.getElementById('lfBid').value.trim().toUpperCase();
+      if (!bid) { msg.style.color = '#B91C1C'; msg.textContent = 'Enter Booking ID.'; return; }
+      try {
+        var r = await fetch(SB_URL + '/rest/v1/rpc/toggle_live_feed', {
+          method: 'POST', headers: sbHeaders(),
+          body: JSON.stringify({
+            p_booking_number: bid,
+            p_scope: document.getElementById('lfScope').value,
+            p_enabled: turnOn,
+            p_minutes: Number(document.getElementById('lfMins').value || 15),
+            p_actor_name: activeStaff.name,
+            p_actor_device: activeStaff.device
+          })
+        });
+        var out = await r.json();
+        msg.style.color = (out && out.ok) ? '#15803D' : '#B91C1C';
+        msg.textContent = (out && out.ok) ? ('✅ Live Feed ' + (turnOn ? 'ENABLED (Auto-OFF timer set)' : 'FORCED OFF') + ' for ' + bid + ' & logged to audit table.') : ((out && out.error) || 'Toggle failed.');
+      } catch (e) { msg.style.color = '#B91C1C'; msg.textContent = e.message; }
+    }
+    document.getElementById('lfOnBtn').addEventListener('click', function(){ setFeed(true); });
+    document.getElementById('lfOffBtn').addEventListener('click', function(){ setFeed(false); });
+
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    }
+
+    async function loadCustomerFeedback() {
+      var box = document.getElementById('feedbackList');
+      if (!box || !SB_URL || !SB_KEY) return;
+      var statusFilter = (document.getElementById('fbFilterStatus') || {}).value || 'ALL';
+      box.innerHTML = '<div style="color:var(--muted);font-size:12.5px;">Loading customer feedback...</div>';
+      try {
+        var r = await fetch(SB_URL + '/rest/v1/rpc/list_customer_feedback', {
+          method: 'POST',
+          headers: sbHeaders(),
+          body: JSON.stringify({ p_status: statusFilter })
+        });
+        var rows = r.ok ? await r.json() : [];
+        if (!Array.isArray(rows) || !rows.length) {
+          box.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:10px;background:#F8FAFC;border-radius:10px;">No customer feedback items found for filter: ' + esc(statusFilter) + '.</div>';
+          return;
+        }
+        box.innerHTML = rows.map(function(f){
+          var isRes = String(f.status || 'Open') === 'Resolved';
+          var badge = isRes
+            ? '<span class="badge b-done">RESOLVED</span>'
+            : '<span class="badge b-claim">OPEN</span>';
+          var nextStatus = isRes ? 'Open' : 'Resolved';
+          var toggleLabel = isRes ? '↺ Reopen Issue' : '✓ Mark Resolved';
+          var toggleCls = isRes ? 'btn-outline' : 'btn-green';
+          var dt = f.created_at ? new Date(f.created_at).toLocaleString('en-IN') : '';
+          var waHref = 'https://api.whatsapp.com/send?phone=91' + esc(String(f.customer_phone || '').replace(/[^0-9]/g, '').slice(-10)) + '&text=' + encodeURIComponent('Hello ' + (f.customer_name || '') + ', this is CC Motocrafts Support (+91 85002 28474) regarding your feedback Ref ' + (f.ref_id || '') + '.');
+          return '<div class="card" style="margin:0;border-left:4px solid ' + (isRes ? '#15803D' : '#D97706') + ';">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+              '<strong>' + esc(f.ref_id || 'FB') + ' • ' + esc(f.customer_name || 'Customer') + '</strong>' + badge +
+            '</div>' +
+            '<div style="font-size:13px;color:var(--ink);margin-bottom:6px;">' + esc(f.message || '') + '</div>' +
+            '<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Phone: +91 ' + esc(f.customer_phone || '') + ' • Source: ' + esc(f.source_portal || 'www.ccmotocrafts.in') + (dt ? (' • ' + esc(dt)) : '') + (f.resolved_by ? (' • Resolved by: ' + esc(f.resolved_by)) : '') + '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<a href="tel:+91' + esc(f.customer_phone || '') + '" class="btn btn-navy" style="padding:6px 10px;font-size:12px;">📞 Call</a>' +
+              '<a href="' + waHref + '" target="_blank" rel="noopener" class="btn btn-green" style="padding:6px 10px;font-size:12px;">💬 WhatsApp</a>' +
+              '<button type="button" class="btn ' + toggleCls + '" style="padding:6px 10px;font-size:12px;" data-fb-id="' + esc(f.id) + '" data-fb-next="' + nextStatus + '">' + toggleLabel + '</button>' +
+            '</div></div>';
+        }).join('');
+        box.querySelectorAll('[data-fb-id]').forEach(function(btn){
+          btn.addEventListener('click', async function(){
+            var fid = btn.getAttribute('data-fb-id');
+            var nxt = btn.getAttribute('data-fb-next');
+            btn.disabled = true;
+            try {
+              await fetch(SB_URL + '/rest/v1/rpc/update_customer_feedback_status', {
+                method: 'POST',
+                headers: sbHeaders(),
+                body: JSON.stringify({
+                  p_id: fid,
+                  p_status: nxt,
+                  p_staff_name: activeStaff ? (activeStaff.name + ' (' + activeStaff.role + ')') : 'Manager'
+                })
+              });
+            } catch (e) {}
+            loadCustomerFeedback();
+          });
+        });
+      } catch (e) {
+        box.innerHTML = '<div style="color:#B91C1C;font-size:12.5px;">Could not load feedback yet (run supabase-phase2-3-additive.sql first).</div>';
+      }
+    }
+    var refreshFbBtn = document.getElementById('refreshFbBtn');
+    if (refreshFbBtn) refreshFbBtn.addEventListener('click', loadCustomerFeedback);
+    var fbFilterSel = document.getElementById('fbFilterStatus');
+    if (fbFilterSel) fbFilterSel.addEventListener('change', loadCustomerFeedback);
+
+  })();
+  </script>
+
+<!-- CC Motocrafts Manager Corporate Command Suite (v2.9) -->
+<style>
+#ccMgrCmdFab{display:none;position:fixed;right:14px;bottom:16px;z-index:992;background:#0f172a;color:#38bdf8;border:1.5px solid #38bdf8;border-radius:999px;padding:10px 15px;font:700 12px/1.2 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.35);cursor:pointer}
+#ccMgrCmdModal{position:fixed;inset:0;z-index:9994;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;padding:12px}
+#ccMgrCmdModal.open{display:flex}
+.cc-cmd-box{background:#fff;color:#0f172a;border-radius:16px;max-width:860px;width:100%;max-height:90vh;overflow:auto;padding:18px;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.cc-cmd-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;border-bottom:1px solid #e2e8f0;padding-bottom:10px}
+.cc-cmd-tab{padding:7px 11px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:12px;font-weight:700;cursor:pointer}
+.cc-cmd-tab.active{background:#0f172a;color:#fff;border-color:#0f172a}
+.cc-kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.cc-kpi{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;text-align:center}
+.cc-kpi b{display:block;font-size:20px;color:#0f172a}
+.cc-kpi span{font-size:11px;color:#64748b;font-weight:600}
+.cc-cmd-card{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.cc-cmd-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.cc-cmd-btn{padding:6px 10px;border-radius:7px;border:none;font-size:12px;font-weight:700;cursor:pointer}
+.cc-cmd-btn.wa{background:#16a34a;color:#fff}
+.cc-cmd-btn.bl{background:#0284c7;color:#fff}
+.cc-cmd-btn.dk{background:#0f172a;color:#fff}
+.cc-cmd-btn.rd{background:#dc2626;color:#fff}
+.cc-cmd-inp{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px}
+.cc-cmd-pane{display:none}
+.cc-cmd-pane.active{display:block}
+</style>
+<button type="button" id="ccMgrCmdFab" onclick="openMgrCmd('dispatch')">&#9881; Command Board</button>
+<div id="ccMgrCmdModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="cc-cmd-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h3 style="margin:0;font-size:17px;font-weight:800">CC Motocrafts Command Board</h3>
+      <button type="button" class="cc-cmd-btn dk" onclick="document.getElementById('ccMgrCmdModal').classList.remove('open')">Close</button>
+    </div>
+    <div class="cc-cmd-tabs">
+      <button type="button" class="cc-cmd-tab active" data-t="dispatch" onclick="switchMgrCmd('dispatch')">Booking Dispatch</button>
+      <button type="button" class="cc-cmd-tab" data-t="dialer" onclick="switchMgrCmd('dialer')">Dialer &amp; Reminders</button>
+      <button type="button" class="cc-cmd-tab" data-t="warranty" onclick="switchMgrCmd('warranty')">Warranty Checker</button>
+      <button type="button" class="cc-cmd-tab" data-t="live" onclick="switchMgrCmd('live')">Live Feed &amp; Alerts</button>
+      <button type="button" class="cc-cmd-tab" data-t="audit" onclick="switchMgrCmd('audit')">Audit Ledger (Owner)</button>
+    </div>
+
+    <div id="pane-dispatch" class="cc-cmd-pane active">
+      <div class="cc-kpi-row">
+        <div class="cc-kpi"><b id="kpiActive">-</b><span>Active</span></div>
+        <div class="cc-kpi"><b id="kpiPending">-</b><span>Pending</span></div>
+        <div class="cc-kpi"><b id="kpiCompleted">-</b><span>Completed</span></div>
+        <div class="cc-kpi"><b id="kpiCancelled">-</b><span>Cancelled</span></div>
+      </div>
+      <div id="mgrDispatchList" style="font-size:12.5px;color:#334155">Click Refresh to load latest bookings.</div>
+      <button type="button" class="cc-cmd-btn bl" style="margin-top:8px" onclick="loadMgrDispatch()">Refresh Bookings</button>
+    </div>
+
+    <div id="pane-dialer" class="cc-cmd-pane">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-bottom:8px">
+        <input id="remBid" class="cc-cmd-inp" placeholder="Booking ID">
+        <input id="remName" class="cc-cmd-inp" placeholder="Customer Name *">
+        <input id="remPhone" class="cc-cmd-inp" placeholder="Phone *">
+        <input id="remAt" type="datetime-local" class="cc-cmd-inp">
+      </div>
+      <input id="remNote" class="cc-cmd-inp" style="width:100%;box-sizing:border-box;margin-bottom:8px" placeholder="Follow-up note">
+      <button type="button" class="cc-cmd-btn dk" onclick="saveMgrReminder()">Schedule Reminder Call</button>
+      <div id="mgrRemindersList" style="margin-top:12px;font-size:12.5px"></div>
+    </div>
+
+    <div id="pane-warranty" class="cc-cmd-pane">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <input id="warQ" class="cc-cmd-inp" style="flex:1;min-width:200px" placeholder="Booking ID or 10-digit Phone">
+        <button type="button" class="cc-cmd-btn dk" onclick="runWarrantyCheck()">Check Warranty</button>
+      </div>
+      <div id="warResult" style="font-size:13px"></div>
+    </div>
+
+    <div id="pane-live" class="cc-cmd-pane">
+      <div class="cc-cmd-card">
+        <b>Owner / Manager Live Feed Control (Strict Admin Only)</b>
+        <div class="cc-cmd-row">
+          <input id="lfBid" class="cc-cmd-inp" placeholder="Booking ID (e.g. CCM-1024)">
+          <button type="button" class="cc-cmd-btn wa" onclick="mgrToggleLiveFeed(true)">Turn ON Feed</button>
+          <button type="button" class="cc-cmd-btn rd" onclick="mgrToggleLiveFeed(false)">Turn OFF Feed</button>
+        </div>
+        <div id="lfMsg" style="font-size:12px;color:#475569;margin-top:6px"></div>
+      </div>
+      <h4 style="margin:12px 0 6px;font-size:13px">Customer Live Feed Alert Inbox</h4>
+      <div id="mgrAlertsList" style="font-size:12.5px"></div>
+    </div>
+
+    <div id="pane-audit" class="cc-cmd-pane">
+      <p style="font-size:12px;color:#475569;margin:0 0 8px">Immutable read-only audit trail (Owner access only — UPDATE/DELETE blocked by database trigger).</p>
+      <button type="button" class="cc-cmd-btn dk" onclick="loadMgrAudit()">Load Latest Audit Events</button>
+      <div id="mgrAuditList" style="margin-top:10px;font-size:12px;overflow:auto"></div>
+    </div>
+  </div>
+</div>
+<script>
+function ccMgrHeaders(){
+  var key='sb_publishable__tSqrIUKNrSttvdG0PLk3g_4CnXeKw0';
+  var tok=key;
+  try{
+    var s=window._sbSession || (window.sb && window.sb.auth ? null : null);
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k && k.indexOf('auth-token')>-1){
+        var o=JSON.parse(localStorage.getItem(k)||'{}');
+        if(o && o.access_token) tok=o.access_token;
+      }
+    }
+  }catch(e){}
+  return {'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+tok};
+}
+function ccHasActiveSession(){
+  try{
+    var loginEl = document.getElementById('authGate') || document.getElementById('loginScreen') || document.getElementById('authCard');
+    if(loginEl && window.getComputedStyle(loginEl).display !== 'none') return false;
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k && k.indexOf('auth-token')>-1){
+        var o=JSON.parse(localStorage.getItem(k)||'{}');
+        if(o && o.access_token) return true;
+      }
+    }
+  }catch(e){}
+  return false;
+}
+function ccSyncCmdFab(){
+  var fab=document.getElementById('ccMgrCmdFab');
+  var mod=document.getElementById('ccMgrCmdModal');
+  var ok=ccHasActiveSession();
+  if(fab) fab.style.display = ok ? 'inline-flex' : 'none';
+  if(!ok && mod) mod.classList.remove('open');
+}
+setInterval(ccSyncCmdFab, 600);
+document.addEventListener('DOMContentLoaded', ccSyncCmdFab);
+function openMgrCmd(tab){
+  if(!ccHasActiveSession()){
+    ccSyncCmdFab();
+    return;
+  }
+  document.getElementById('ccMgrCmdModal').classList.add('open');
+  switchMgrCmd(tab||'dispatch');
+}
+function switchMgrCmd(tab){
+  document.querySelectorAll('.cc-cmd-tab').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-t')===tab);});
+  document.querySelectorAll('.cc-cmd-pane').forEach(function(p){p.classList.toggle('active',p.id==='pane-'+tab);});
+  if(tab==='dispatch') loadMgrDispatch();
+  if(tab==='dialer') loadMgrReminders();
+  if(tab==='live') loadMgrAlerts();
+}
+async function loadMgrDispatch(){
+  var box=document.getElementById('mgrDispatchList');
+  box.textContent='Loading...';
+  try{
+    var r=await fetch('https://mnwrebfyappibbnrkjct.supabase.co/rest/v1/bookings?select=*&order=created_at.desc&limit=40',{headers:ccMgrHeaders()});
+    var rows=await r.json();
+    if(!Array.isArray(rows)){box.textContent='Sign in first to load bookings.';return;}
+    var act=0,pen=0,com=0,can=0;
+    rows.forEach(function(b){
+      var s=String(b.status||'').toLowerCase();
+      if(s.indexOf('cancel')>-1) can++;
+      else if(s.indexOf('complet')>-1||s.indexOf('deliver')>-1) com++;
+      else if(s.indexOf('pend')>-1||!s) pen++;
+      else act++;
+    });
+    document.getElementById('kpiActive').textContent=act;
+    document.getElementById('kpiPending').textContent=pen;
+    document.getElementById('kpiCompleted').textContent=com;
+    document.getElementById('kpiCancelled').textContent=can;
+    box.innerHTML=rows.slice(0,20).map(function(b){
+      var bid=b.booking_id||b.id||'';
+      var ph=String(b.customer_phone||'').replace(/[^0-9]/g,'');
+      var masked=ph.length>=10?'XXXXXX'+ph.slice(-4):'Masked';
+      var msg=encodeURIComponent('CC Motocrafts Lead\nBooking: '+bid+'\nVehicle: '+(b.vehicle_brand||'')+' '+(b.vehicle_model||'')+'\nService: '+(b.service_type||'')+'\nArea/PIN: '+(b.pickup_area||'')+' '+(b.pincode||'')+'\nCustomer Contact: Unlocked inside Partner App after credit assign.');
+      return '<div class="cc-cmd-card"><b>'+bid+'</b> &bull; '+(b.status||'Pending')+'<br><span>'+(b.customer_name||'Customer')+' &bull; '+masked+' &bull; '+(b.vehicle_brand||'')+' '+(b.vehicle_model||'')+' ('+(b.service_type||'')+')</span><div class="cc-cmd-row">'
+        +(ph?'<a class="cc-cmd-btn bl" href="tel:'+ph+'">Call</a>':'')
+        +'<a class="cc-cmd-btn wa" target="_blank" href="https://wa.me/?text='+msg+'">1-Tap Share to WhatsApp</a>'
+        +'<button type="button" class="cc-cmd-btn dk" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'https://manager.ccmotocrafts.in/?booking='+bid+'\');alert(\'Shareable link copied: '+bid+'\')">Copy Lead Link</button>'
+        +'</div></div>';
+    }).join('') || 'No bookings found.';
+  }catch(e){box.textContent='Could not load bookings.';}
+}
+async function saveMgrReminder(){
+  var name=(document.getElementById('remName').value||'').trim();
+  var phone=(document.getElementById('remPhone').value||'').trim();
+  var at=document.getElementById('remAt').value;
+  if(!name||!phone||!at){alert('Name, phone and date/time required.');return;}
+  var r=await fetch('https://mnwrebfyappibbnrkjct.supabase.co/rest/v1/rpc/add_call_reminder',{
+    method:'POST',headers:ccMgrHeaders(),
+    body:JSON.stringify({p_booking_id:document.getElementById('remBid').value||null,p_customer_name:name,p_customer_phone:phone,p_remind_at:new Date(at).toISOString(),p_note:document.getElementById('remNote').value||null})
+  });
+  var d=await r.json();
+  if(d&&d.ok){alert('Reminder saved.');loadMgrReminders();} else {alert((d&&d.message)||'Save failed (run SQL Section 17 first).');}
+}
+async function loadMgrReminders(){
+  var box=document.getElementById('mgrRemindersList');
+  try{
+    var r=await fetch('https://mnwrebfyappibbnrkjct.supabase.co/rest/v1/rpc/list_call_reminders',{method:'POST',headers:ccMgrHeaders(),body:JSON.stringify({p_status:'PENDING'})});
+    var rows=await r.json();
+    if(!Array.isArray(rows)){box.textContent='Sign in or run SQL Section 17 to enable reminders.';return;}
+    box.innerHTML=rows.map(function(x){
+      return '<div class="cc-cmd-card"><b>'+x.customer_name+'</b> ('+x.customer_phone+') &bull; '+new Date(x.remind_at).toLocaleString()+'<br><span>'+(x.booking_id||'')+' '+(x.note||'')+'</span><div class="cc-cmd-row"><a class="cc-cmd-btn bl" href="tel:'+x.customer_phone+'">Call</a><a class="cc-cmd-btn wa" target="_blank" href="https://wa.me/'+String(x.customer_phone).replace(/[^0-9]/g,'')+'">WhatsApp</a><button type="button" class="cc-cmd-btn dk" onclick="doneMgrReminder(\''+x.id+'\')">Mark Done</button></div></div>';
+    }).join('') || 'No pending reminders.';
+  }catch(e){box.textContent='Reminders unavailable.';}
+}
+async function doneMgrReminder(id){
+  await fetch('https://mnwrebfyappibbnrkjct.supabase.co/rest/v1/rpc/complete_call_reminder',{method:'POST',headers:ccMgrHeaders(),body:JSON.stringify({p_reminder_id:id})});
+  loadMgrReminders();
+}
+async function runWarrantyCheck(){
+  var q=(document.getElementById('warQ').value||'').trim();
+  var box=document.getElementById('warResult');
+  box.textContent='Checking...';
+  try{
+    var r=await fetch('https://mnwrebfyappibbnrkjct.supabase.co/rest/v1/rpc/check_warranty_status',{method:'POST',headers:ccMgrHeaders(),body:JSON.stringify({p_query:q})});
+    var d=await r.json();
+    if(!d||!d.found){box.innerHTML='<div class="cc-cmd-card">No matching booking found.</div>';return;}
+    box.innerHTML='<div class="cc-cmd-card"><b>'+d.booking_id+'</b> &bull; '+d.customer_name+'<br>Vehicle: '+d.vehicle+'<br>Service: '+d.service_type+' ('+d.days_elapsed+' days ago)<br><b>30-Day Working Guarantee:</b> '+(d.guarantee_30d_active?'ACTIVE ('+d.guarantee_30d_days_left+' days left)':'EXPIRED')+'<br><b>1-Year Engine/Gearbox Warranty*:</b> '+(d.engine_gearbox_1y_active?'ACTIVE':'Not Applicable / Expired')+'<br><small style="color:#64748b">'+d.engine_gearbox_1y_note+'</small></div>';
+  }catch(e){box.textContent='Warranty RPC error (ensure SQL Section 18 is applied).';}
+}
+async function mgrToggleLiveFeed(state){
+  var bid=(document.getElementById('lfBid').value||'').trim().toUpperCase();
+  var msg=document.getElementById('lfMsg');
+  if(!bid){msg.textContent='Enter Booking ID first.';return;}
+  try{
+    var r=await fetch('https://mnwrebfyappibbnrkjct.supabase.co/rest/v1/rpc/toggle_live_feed',{method:'POST',headers:ccMgrHeaders(),body:JSON.stringify({p_booking_id:bid,p_tracking_on:state,p_camera_on:state})});
+    msg.textContent=r.ok?('Live feed turned '+(state?'ON':'OFF')+' for '+bid):'Check staff permission or RPC parameters.';
+  }catch(e){msg.textContent='Toggle error.';}
+}
+async function loadMgrAlerts(){
+  var box=document.getElementById('mgrAlertsList');
+  try{
+    var r=await fetch('https://mnwrebfyappibbnrkjct.supabase.co/rest/v1/rpc/list_live_feed_alerts',{method:'POST',headers:ccMgrHeaders(),body:JSON.stringify({p_status:'OPEN'})});
+    var rows=await r.json();
+    if(!Array.isArray(rows)){box.textContent='No open alerts (or run SQL Section 17).';return;}
+    box.innerHTML=rows.map(function(a){
+      return '<div class="cc-cmd-card"><b>'+a.booking_id+'</b> &bull; '+a.customer_name+'<br>Garage: '+a.partner_garage+' &bull; '+new Date(a.created_at).toLocaleString()+'<div class="cc-cmd-row"><button type="button" class="cc-cmd-btn wa" onclick="resolveMgrAlert(\''+a.id+'\')">Mark Resolved</button></div></div>';
+    }).join('') || 'Zero pending live feed alerts.';
+  }catch(e){box.textContent='Alerts unavailable.';}
+}
+async function resolveMgrAlert(id){
+  await fetch('https://mnwrebfyappibbnrkjct.supabase.co/rest/v1/rpc/resolve_live_feed_alert',{method:'POST',headers:ccMgrHeaders(),body:JSON.stringify({p_alert_id:id,p_status:'RESOLVED'})});
+  loadMgrAlerts();
+}
+async function loadMgrAudit(){
+  var box=document.getElementById('mgrAuditList');
+  box.textContent='Loading...';
+  try{
+    var r=await fetch('https://mnwrebfyappibbnrkjct.supabase.co/rest/v1/system_audit_ledger?select=*&order=created_at.desc&limit=50',{headers:ccMgrHeaders()});
+    var rows=await r.json();
+    if(!Array.isArray(rows)){box.textContent='Owner access required (or run SQL Section 16).';return;}
+    box.innerHTML=rows.map(function(a){
+      return '<div class="cc-cmd-card"><b>'+a.action_type+'</b> &bull; '+new Date(a.created_at).toLocaleString()+'<br>Actor: '+(a.actor_role||'')+' ('+(a.actor_email||'-')+') | Rs.'+(a.amount_inr||0)+' | Cr:'+(a.credits_delta||0)+' | Ref: '+(a.utr_or_gateway_ref||'-')+'<br><small>'+(a.reason||'')+'</small></div>';
+    }).join('') || 'No audit entries yet.';
+  }catch(e){box.textContent='Audit ledger unavailable.';}
+}
+</script>
+
+
+<!-- Unified Android / iPhone / PC Corporate Install Guide -->
+<div id="ccInstallGuideModal" style="position:fixed;inset:0;z-index:9998;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff;color:#0f172a;border-radius:16px;max-width:420px;width:100%;padding:20px;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.35)">
+    <h3 style="margin:0 0 6px;font-size:16px;font-weight:800">Install Official App (100% Safe HTTPS)</h3>
+    <p style="margin:0 0 10px;font-size:12.5px;color:#475569;line-height:1.45">Official browser app — no APK file, no "Unknown Sources" permission needed.</p>
+    <div style="font-size:13px;line-height:1.5;color:#1e293b">
+      <p style="margin:6px 0"><b>Android (Chrome):</b> Tap <b>Install App</b> button (or &#8942; Menu &rarr; Add to Home Screen).</p>
+      <p style="margin:6px 0"><b>iPhone (Safari):</b> Tap <b>Share</b> icon (&#x2B06;) at bottom &rarr; <b>Add to Home Screen</b>.</p>
+      <p style="margin:6px 0"><b>PC / Laptop (Chrome / Edge):</b> Click the <b>Install icon</b> on the right side of the address bar.</p>
+    </div>
+    <button type="button" onclick="document.getElementById('ccInstallGuideModal').style.display='none'" style="margin-top:12px;width:100%;padding:10px;border:none;border-radius:10px;background:#0f172a;color:#fff;font-weight:700;cursor:pointer">Got It</button>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('installAppBtn');
+  if(!btn) return;
+  btn.addEventListener('click',function(){
+    var ua=(navigator.userAgent||'').toLowerCase();
+    var isIos=/iphone|ipad|ipod/.test(ua);
+    if(isIos){
+      var g=document.getElementById('ccInstallGuideModal');
+      if(g) g.style.display='flex';
+    } else {
+      setTimeout(function(){
+        var g=document.getElementById('ccInstallGuideModal');
+        if(g && !window.matchMedia('(display-mode: standalone)').matches){
+          // Guide only shown if native prompt didn't take over
+        }
+      }, 600);
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
